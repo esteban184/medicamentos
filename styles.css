@@ -1,0 +1,110 @@
+:root{
+  --verde:#0f5c5c; --verde2:#0b4545; --fondo:#f3f7f6; --tarj:#ffffff; --texto:#17262a; --suave:#5a6b6f; --borde:#c9d6d4;
+  --ok:#17663a; --ok-bg:#e3f4ea;
+  --nar:#8a4300; --nar-bg:#ffe9cc;
+  --rojo:#9c1c1c; --rojo-bg:#fde0e0;
+  --foco:#ffbf00;
+  --base:19px;
+}
+*{box-sizing:border-box}
+html{font-size:var(--base);scroll-behavior:smooth}
+body{margin:0;background:var(--fondo);color:var(--texto);font-family:"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.saltar{position:absolute;left:-999px;top:8px;background:#000;color:#fff;padding:10px 16px;border-radius:8px;z-index:20}
+.saltar:focus{left:8px}
+:focus-visible{outline:4px solid var(--foco);outline-offset:2px}
+
+.encabezado{background:var(--verde);color:#fff}
+.encabezado-in{max-width:1100px;margin:0 auto;padding:18px 16px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.marca{display:flex;gap:14px;align-items:center}
+.marca-ico{font-size:2.4rem;background:#fff;border-radius:16px;width:62px;height:62px;display:grid;place-items:center}
+.marca h1{margin:0;font-size:1.6rem;line-height:1.15}
+.marca p{margin:2px 0 0;opacity:.92;font-size:.95rem}
+.tam{display:flex;gap:8px}
+.tam button{font:inherit;font-weight:700;background:#fff;color:var(--verde);border:2px solid #fff;border-radius:12px;min-width:56px;min-height:48px;cursor:pointer}
+.tam button:hover{background:#e6f2f1}
+
+main{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+.bloque{margin-top:22px}
+.panel{background:var(--tarj);border:2px solid var(--borde);border-radius:18px;padding:20px}
+h2{margin:0 0 14px;font-size:1.35rem;color:var(--verde2)}
+
+/* resumen */
+.resumen{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tarjeta{font:inherit;text-align:left;cursor:pointer;border-radius:16px;border:3px solid transparent;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-height:96px;background:#fff;color:var(--texto);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.tarjeta .num{font-size:2.3rem;font-weight:800;line-height:1}
+.tarjeta .lbl{font-weight:700;font-size:1rem}
+.t-todos{border-color:var(--verde)}
+.t-vigente{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.t-porvencer{background:var(--nar-bg);color:var(--nar);border-color:#d9851f}
+.t-vencido{background:var(--rojo-bg);color:var(--rojo);border-color:var(--rojo)}
+.tarjeta[aria-pressed="true"]{box-shadow:0 0 0 4px rgba(15,92,92,.35);transform:translateY(-2px)}
+.alerta{margin:14px 0 0;font-weight:700;font-size:1.05rem}
+.alerta.mal{color:var(--rojo)}
+.alerta.aviso{color:var(--nar)}
+.alerta.bien{color:var(--ok)}
+
+/* formulario */
+.campos{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.campo.ancho{grid-column:1/-1}
+label{display:block;font-weight:700;margin-bottom:6px}
+.req{font-weight:400;color:var(--suave);font-size:.85rem}
+input,select{font:inherit;width:100%;min-height:52px;padding:10px 12px;border:2px solid #6f8583;border-radius:12px;background:#fff;color:var(--texto)}
+input:focus,select:focus{border-color:var(--verde)}
+.error{color:var(--rojo);font-weight:700;margin:6px 0 0}
+input.invalido{border-color:var(--rojo);background:#fff6f6}
+.botones{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.btn{font:inherit;font-weight:700;min-height:54px;padding:10px 22px;border-radius:14px;border:3px solid transparent;cursor:pointer}
+.btn-prim{background:var(--verde);color:#fff}
+.btn-prim:hover{background:var(--verde2)}
+.btn-sec{background:#fff;color:var(--verde);border-color:var(--verde)}
+.btn-sec:hover{background:#e6f2f1}
+.btn-peligro{background:#fff;color:var(--rojo);border-color:var(--rojo)}
+.btn-peligro:hover{background:var(--rojo-bg)}
+.btn-suave{background:#eef2f1;color:var(--suave);border-color:#d3dcda}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+/* lista */
+.herramientas{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.info{margin:12px 0;color:var(--suave);font-weight:600}
+.tabla-caja{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th{background:var(--verde);color:#fff;text-align:left;padding:12px 10px;white-space:nowrap}
+td{padding:12px 10px;border-bottom:2px solid #e1e9e7;vertical-align:middle}
+.der{text-align:right}
+tr.f-vencido td{background:var(--rojo-bg)}
+tr.f-porvencer td{background:var(--nar-bg)}
+td.acc{white-space:nowrap}
+.mini{font:inherit;font-size:.9rem;font-weight:700;min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid var(--verde);background:#fff;color:var(--verde);cursor:pointer;margin-right:6px}
+.mini.del{border-color:var(--rojo);color:var(--rojo)}
+.mini:hover{background:#eef6f5}
+.chip{display:inline-block;font-weight:800;padding:4px 10px;border-radius:999px;border:2px solid;font-size:.9rem;white-space:nowrap}
+.c-vigente{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.c-porvencer{background:#fff;color:var(--nar);border-color:#d9851f}
+.c-vencido{background:#fff;color:var(--rojo);border-color:var(--rojo)}
+.dias{display:block;font-size:.85rem;color:var(--suave);margin-top:2px}
+.vacio{text-align:center;padding:26px 10px;font-weight:700;color:var(--suave);font-size:1.1rem}
+.pie-lista{margin-top:20px}
+
+.leyenda ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.leyenda li{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.nota{color:var(--suave);margin:14px 0 0;font-size:.95rem}
+.pie{text-align:center;color:var(--suave);padding:20px 16px 36px;font-size:.9rem}
+.pie p{margin:2px 0}
+
+/* celular: la tabla se vuelve tarjetas */
+@media (max-width:820px){
+  .resumen{grid-template-columns:repeat(2,1fr)}
+  .campos,.herramientas{grid-template-columns:1fr}
+  table,thead,tbody,tr,td{display:block}
+  thead{position:absolute;left:-9999px}
+  tr{border:2px solid var(--borde);border-radius:14px;margin-bottom:14px;overflow:hidden;background:#fff}
+  td{border-bottom:1px solid #e1e9e7;display:flex;justify-content:space-between;gap:12px;text-align:right;padding:10px 14px}
+  td::before{content:attr(data-et);font-weight:700;color:var(--suave);text-align:left}
+  td.acc{justify-content:flex-start;flex-wrap:wrap}
+  td.acc::before{content:none}
+  .der{text-align:right}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{.tam,.botones,.herramientas,#registro,.saltar{display:none}}
+[hidden]{display:none!important}
