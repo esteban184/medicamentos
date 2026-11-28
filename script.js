@@ -77,6 +77,9 @@
     return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   }
 
+  var ICO = { "Medicamento": "💊", "Insumo médico": "🩹", "Alimento": "🍎", "Aseo": "🧴", "Otro": "📦" };
+  function ico(c) { return ICO[c] || "📦"; }
+
   var ETIQ = {
     vigente: { t: "✔ Vigente", c: "c-vigente" },
     porvencer: { t: "⚠ Por vencer", c: "c-porvencer" },
@@ -119,6 +122,9 @@
     });
     $("filtro").value = filtroActual;
 
+    pintarDona(cont);
+    pintarPrioridad();
+
     var lista = visibles();
     var html = "";
     lista.forEach(function (i) {
@@ -126,9 +132,9 @@
       html += '<tr class="f-' + e + '">' +
         '<td data-et="Producto"><strong>' + esc(i.nombre) + '</strong></td>' +
         '<td data-et="Lote">' + esc(i.lote || "—") + '</td>' +
-        '<td data-et="Categoría">' + esc(i.categoria) + '</td>' +
+        '<td data-et="Categoría"><span class="cat-tag">' + ico(i.categoria) + ' ' + esc(i.categoria) + '</span></td>' +
         '<td data-et="Cantidad" class="der">' + esc(i.cantidad) + '</td>' +
-        '<td data-et="Vence">' + esc(fechaBonita(i.vencimiento)) + '<span class="dias">' + textoDias(d) + '</span></td>' +
+        '<td data-et="Vence" class="fecha">' + esc(fechaBonita(i.vencimiento)) + '<span class="dias">' + textoDias(d) + '</span></td>' +
         '<td data-et="Estado"><span class="chip ' + et.c + '">' + et.t + '</span></td>' +
         '<td data-et="Guardado en">' + esc(i.ubicacion || "—") + '</td>' +
         '<td class="acc">' +
@@ -149,6 +155,39 @@
     $("btn-csv").disabled = items.length === 0;
   }
 
+  /* ---------- dona y prioridad ---------- */
+  function pintarDona(c) {
+    var total = items.length, R = 46, L = 2 * Math.PI * R;
+    var partes = [["vigente", "#22c55e"], ["porvencer", "#f59e0b"], ["vencido", "#ef4444"]];
+    var svg = '<circle cx="60" cy="60" r="' + R + '" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="16"/>';
+    var acum = 0;
+    if (total) {
+      partes.forEach(function (p) {
+        var v = c[p[0]]; if (!v) return;
+        var largo = L * v / total;
+        svg += '<circle cx="60" cy="60" r="' + R + '" fill="none" stroke="' + p[1] + '" stroke-width="16" stroke-dasharray="' + Math.max(largo - 2, 0.5) + ' ' + (L - Math.max(largo - 2, 0.5)) + '" stroke-dashoffset="' + (-acum) + '"/>';
+        acum += largo;
+      });
+    }
+    $("dona").innerHTML = svg;
+    $("dona-num").textContent = total ? Math.round(c.vigente * 100 / total) + "%" : "—";
+    $("dona-txt").textContent = total ? "vigentes" : "sin datos";
+    $("l-vigente").textContent = c.vigente; $("l-porvencer").textContent = c.porvencer; $("l-vencido").textContent = c.vencido;
+  }
+
+  function pintarPrioridad() {
+    var orden = items.slice().sort(function (a, b) { return String(a.vencimiento).localeCompare(String(b.vencimiento)); }).slice(0, 5);
+    var h = "";
+    orden.forEach(function (i) {
+      var e = estado(i.vencimiento);
+      h += '<li class="p-' + e + '"><span class="cat-ico" aria-hidden="true">' + ico(i.categoria) + '</span>' +
+        '<div><div class="prio-nom">' + esc(i.nombre) + '</div><div class="prio-dia">' + esc(textoDias(diasRestantes(i.vencimiento))) + ' · ' + esc(fechaBonita(i.vencimiento)) + '</div></div>' +
+        '<span class="chip ' + ETIQ[e].c + '">' + ETIQ[e].t + '</span></li>';
+    });
+    $("prio").innerHTML = h;
+    $("prio-vacio").hidden = items.length > 0;
+  }
+
   /* ---------- formulario ---------- */
   function limpiarErrores() {
     ["nombre", "venc"].forEach(function (k) { $("e-" + k).hidden = true; $("f-" + k).classList.remove("invalido"); });
@@ -164,6 +203,8 @@
   }
   function mensaje(txt, tipo) {
     var al = $("alerta"); al.textContent = txt; al.className = "alerta " + (tipo || "bien");
+    var av = $("aviso"); av.textContent = txt; av.hidden = false;
+    clearTimeout(mensaje.t); mensaje.t = setTimeout(function () { av.hidden = true; }, 3200);
   }
 
   $("form").addEventListener("submit", function (ev) {
@@ -289,6 +330,9 @@
   }
   $("letra-mas").addEventListener("click", function () { cambiarTam(2); });
   $("letra-menos").addEventListener("click", function () { cambiarTam(-2); });
+
+  var fh = new Date().toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  $("fecha-hoy").textContent = "Hoy es " + fh;
 
   cargar();
   pintar();

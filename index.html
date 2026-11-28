@@ -4,100 +4,139 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Control de vencimientos: registra medicamentos, alimentos e insumos y mira de un vistazo cuáles están vigentes, por vencer o vencidos.">
-<meta name="theme-color" content="#0f5c5c">
+<meta name="theme-color" content="#0b5d6b">
 <title>Control de Vencimientos</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 <a class="saltar" href="#registro">Saltar al formulario</a>
 
-<header class="encabezado">
-  <div class="encabezado-in">
-    <div class="marca">
-      <span class="marca-ico" aria-hidden="true">💊</span>
-      <div>
-        <h1>Control de Vencimientos</h1>
-        <p>Medicamentos, alimentos e insumos: sin sorpresas.</p>
+<!-- ============ PORTADA ============ -->
+<header class="hero">
+  <div class="hero-in">
+    <div class="hero-top">
+      <div class="marca">
+        <span class="marca-ico" aria-hidden="true">💊</span>
+        <span class="marca-txt">Control de <strong>Vencimientos</strong></span>
+      </div>
+      <div class="tam" role="group" aria-label="Tamaño de la letra">
+        <button type="button" id="letra-menos" aria-label="Letra más pequeña">A−</button>
+        <button type="button" id="letra-mas" aria-label="Letra más grande">A+</button>
       </div>
     </div>
-    <div class="tam" role="group" aria-label="Tamaño de la letra">
-      <button type="button" id="letra-menos" aria-label="Letra más pequeña">A−</button>
-      <button type="button" id="letra-mas" aria-label="Letra más grande">A+</button>
+
+    <div class="hero-cuerpo">
+      <div class="hero-texto">
+        <p class="fecha-hoy" id="fecha-hoy"></p>
+        <h1>Tus medicamentos y alimentos, <span class="resalta">siempre al día</span></h1>
+        <p class="sub">Registra la fecha de caducidad y mira de un vistazo qué está vigente, qué está por vencer y qué ya no debes usar.</p>
+        <div class="hero-btns">
+          <a class="btn btn-claro" href="#registro">＋ Agregar producto</a>
+          <a class="btn btn-borde-claro" href="#lista">Ver mi lista</a>
+        </div>
+      </div>
+
+      <div class="salud" aria-labelledby="t-salud">
+        <h2 id="t-salud">Estado general</h2>
+        <div class="dona-caja">
+          <svg id="dona" viewBox="0 0 120 120" role="img" aria-label="Gráfico del estado de los productos"></svg>
+          <div class="dona-centro"><span id="dona-num">0</span><span id="dona-txt">en regla</span></div>
+        </div>
+        <ul class="dona-leyenda">
+          <li><i class="pt p-ok"></i> Vigentes <b id="l-vigente">0</b></li>
+          <li><i class="pt p-nar"></i> Por vencer <b id="l-porvencer">0</b></li>
+          <li><i class="pt p-rojo"></i> Vencidos <b id="l-vencido">0</b></li>
+        </ul>
+      </div>
     </div>
   </div>
+  <svg class="ola" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 40 C 240 90 480 0 720 36 C 960 72 1200 70 1440 20 L1440 80 L0 80Z"/></svg>
 </header>
 
 <main>
 
-  <!-- RESUMEN -->
-  <section aria-labelledby="t-resumen" class="bloque">
-    <h2 id="t-resumen" class="sr">Resumen</h2>
+  <!-- ============ RESUMEN ============ -->
+  <section aria-labelledby="t-resumen" class="resumen-zona">
+    <h2 id="t-resumen" class="sr">Resumen por estado</h2>
     <div class="resumen" id="resumen">
       <button type="button" class="tarjeta t-todos" data-filtro="todos" aria-pressed="true">
-        <span class="num" id="n-todos">0</span><span class="lbl">Total</span>
+        <span class="t-ico" aria-hidden="true">📦</span>
+        <span class="num" id="n-todos">0</span><span class="lbl">Total de productos</span>
       </button>
       <button type="button" class="tarjeta t-vigente" data-filtro="vigente" aria-pressed="false">
-        <span class="num" id="n-vigente">0</span><span class="lbl">✔ Vigentes</span>
+        <span class="t-ico" aria-hidden="true">✔</span>
+        <span class="num" id="n-vigente">0</span><span class="lbl">Vigentes</span>
       </button>
       <button type="button" class="tarjeta t-porvencer" data-filtro="porvencer" aria-pressed="false">
-        <span class="num" id="n-porvencer">0</span><span class="lbl">⚠ Por vencer</span>
+        <span class="t-ico" aria-hidden="true">⚠</span>
+        <span class="num" id="n-porvencer">0</span><span class="lbl">Por vencer</span>
       </button>
       <button type="button" class="tarjeta t-vencido" data-filtro="vencido" aria-pressed="false">
-        <span class="num" id="n-vencido">0</span><span class="lbl">✖ Vencidos</span>
+        <span class="t-ico" aria-hidden="true">✖</span>
+        <span class="num" id="n-vencido">0</span><span class="lbl">Vencidos</span>
       </button>
     </div>
     <p id="alerta" class="alerta" role="status" aria-live="polite"></p>
   </section>
 
-  <!-- REGISTRO -->
-  <section id="registro" class="bloque panel" aria-labelledby="t-registro">
-    <h2 id="t-registro"><span id="titulo-form">Agregar producto</span></h2>
-    <form id="form" novalidate>
-      <input type="hidden" id="f-id">
-      <div class="campos">
-        <div class="campo ancho">
-          <label for="f-nombre">Nombre del producto <span class="req">(obligatorio)</span></label>
-          <input type="text" id="f-nombre" autocomplete="off" aria-describedby="e-nombre">
-          <p class="error" id="e-nombre" role="alert" hidden>Escribe el nombre del producto.</p>
+  <!-- ============ REGISTRO + PRIORIDAD ============ -->
+  <div class="dos-col">
+    <section id="registro" class="panel" aria-labelledby="t-registro">
+      <h2 id="t-registro"><span class="h-ico" aria-hidden="true">📝</span><span id="titulo-form">Agregar producto</span></h2>
+      <form id="form" novalidate>
+        <input type="hidden" id="f-id">
+        <div class="campos">
+          <div class="campo ancho">
+            <label for="f-nombre">Nombre del producto <span class="req">(obligatorio)</span></label>
+            <input type="text" id="f-nombre" autocomplete="off" aria-describedby="e-nombre" placeholder="Ej: Acetaminofén 500 mg">
+            <p class="error" id="e-nombre" role="alert" hidden>Escribe el nombre del producto.</p>
+          </div>
+          <div class="campo">
+            <label for="f-lote">Lote</label>
+            <input type="text" id="f-lote" autocomplete="off" placeholder="Ej: L2381">
+          </div>
+          <div class="campo">
+            <label for="f-cat">Categoría</label>
+            <select id="f-cat">
+              <option>Medicamento</option>
+              <option>Insumo médico</option>
+              <option>Alimento</option>
+              <option>Aseo</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="f-cant">Cantidad</label>
+            <input type="number" id="f-cant" min="0" step="1" value="1" inputmode="numeric">
+          </div>
+          <div class="campo">
+            <label for="f-venc">Fecha de vencimiento</label>
+            <input type="date" id="f-venc" aria-describedby="e-venc">
+            <p class="error" id="e-venc" role="alert" hidden>Elige la fecha de vencimiento.</p>
+          </div>
+          <div class="campo ancho">
+            <label for="f-ubic">Dónde está guardado</label>
+            <input type="text" id="f-ubic" placeholder="Ej: botiquín, estante 2, bodega" autocomplete="off">
+          </div>
         </div>
-        <div class="campo">
-          <label for="f-lote">Lote</label>
-          <input type="text" id="f-lote" autocomplete="off">
+        <div class="botones">
+          <button type="submit" class="btn btn-prim" id="btn-guardar">Guardar producto</button>
+          <button type="button" class="btn btn-sec" id="btn-cancelar" hidden>Cancelar</button>
         </div>
-        <div class="campo">
-          <label for="f-cat">Categoría</label>
-          <select id="f-cat">
-            <option>Medicamento</option>
-            <option>Insumo médico</option>
-            <option>Alimento</option>
-            <option>Aseo</option>
-            <option>Otro</option>
-          </select>
-        </div>
-        <div class="campo">
-          <label for="f-cant">Cantidad</label>
-          <input type="number" id="f-cant" min="0" step="1" value="1" inputmode="numeric">
-        </div>
-        <div class="campo">
-          <label for="f-venc">Fecha de vencimiento</label>
-          <input type="date" id="f-venc" aria-describedby="e-venc">
-          <p class="error" id="e-venc" role="alert" hidden>Elige la fecha de vencimiento.</p>
-        </div>
-        <div class="campo ancho">
-          <label for="f-ubic">Dónde está guardado</label>
-          <input type="text" id="f-ubic" placeholder="Ej: botiquín, estante 2, bodega" autocomplete="off">
-        </div>
-      </div>
-      <div class="botones">
-        <button type="submit" class="btn btn-prim" id="btn-guardar">Guardar producto</button>
-        <button type="button" class="btn btn-sec" id="btn-cancelar" hidden>Cancelar</button>
-      </div>
-    </form>
-  </section>
+      </form>
+    </section>
 
-  <!-- LISTA -->
-  <section class="bloque panel" aria-labelledby="t-lista">
-    <h2 id="t-lista">Mis productos</h2>
+    <aside class="panel prioridad" aria-labelledby="t-prio">
+      <h2 id="t-prio"><span class="h-ico" aria-hidden="true">⏰</span>Revisa primero</h2>
+      <p class="prio-sub">Los productos más cercanos a su fecha de vencimiento.</p>
+      <ol class="prio-lista" id="prio"></ol>
+      <p class="prio-vacio" id="prio-vacio" hidden>Cuando agregues productos, aquí verás cuáles revisar primero.</p>
+    </aside>
+  </div>
+
+  <!-- ============ LISTA ============ -->
+  <section id="lista" class="panel" aria-labelledby="t-lista">
+    <h2 id="t-lista"><span class="h-ico" aria-hidden="true">📋</span>Mis productos</h2>
 
     <div class="herramientas">
       <div class="campo busq">
@@ -145,22 +184,25 @@
     </div>
   </section>
 
-  <section class="bloque panel leyenda" aria-labelledby="t-ley">
-    <h2 id="t-ley">¿Cómo se calcula el estado?</h2>
-    <ul>
-      <li><span class="chip c-vigente">✔ Vigente</span> Faltan más de 30 días para vencer.</li>
-      <li><span class="chip c-porvencer">⚠ Por vencer</span> Faltan 30 días o menos.</li>
-      <li><span class="chip c-vencido">✖ Vencido</span> La fecha de vencimiento ya pasó.</li>
-    </ul>
+  <!-- ============ LEYENDA ============ -->
+  <section class="panel leyenda" aria-labelledby="t-ley">
+    <h2 id="t-ley"><span class="h-ico" aria-hidden="true">💡</span>¿Cómo se calcula el estado?</h2>
+    <div class="ley-grid">
+      <div class="ley ley-ok"><span class="chip c-vigente">✔ Vigente</span><p>Faltan más de 30 días para vencer.</p></div>
+      <div class="ley ley-nar"><span class="chip c-porvencer">⚠ Por vencer</span><p>Faltan 30 días o menos. Úsalo pronto.</p></div>
+      <div class="ley ley-rojo"><span class="chip c-vencido">✖ Vencido</span><p>La fecha ya pasó. No lo uses.</p></div>
+    </div>
     <p class="nota">El estado se calcula cada vez con la fecha de hoy, así nunca queda desactualizado. Tus datos se guardan solo en este dispositivo.</p>
   </section>
 </main>
 
 <footer class="pie">
-  <p>Control de Vencimientos · Proyecto académico de desarrollo de software</p>
+  <p><strong>Control de Vencimientos</strong> · Proyecto académico de desarrollo de software</p>
   <p>© 2026 Juan Esteban Pescador G.</p>
 </footer>
 
-<script src="script.js"></script>
+<div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+
+<script src="script.js?v=2"></script>
 </body>
 </html>
